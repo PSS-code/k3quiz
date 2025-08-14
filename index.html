@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Keselamatan dan Kesehatan Kerja (K3)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .card-shadow {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .progress-bar {
+        transition: width 0.3s ease-in-out;
+      }
+      .option-hover:hover {
+        transform: translateY(-2px);
+        transition: all 0.2s ease;
+      }
+      .correct-answer {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+      }
+      .wrong-answer {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+      }
+      .pulse-animation {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-8">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-white mb-2">🛡️ Kuis K3</h1>
+        <p class="text-white opacity-80">
+          Tes pengetahuan Anda tentang Keselamatan dan Kesehatan Kerja
+        </p>
+      </div>
+
+      <!-- Name Input Form -->
+      <div id="nameForm" class="max-w-md mx-auto mb-8">
+        <div class="bg-white rounded-2xl card-shadow p-8 text-center">
+          <h2 class="text-2xl font-bold text-gray-800 mb-6">
+            Masukkan Nama Anda
+          </h2>
+          <input
+            type="text"
+            id="userName"
+            placeholder="Nama lengkap..."
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg focus:border-blue-500 focus:outline-none mb-6"
+          />
+          <button
+            id="startQuizBtn"
+            class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3 rounded-lg font-medium text-lg transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled
+          >
+            🚀 Mulai Kuis
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Container -->
+      <div id="quizContainer" class="max-w-4xl mx-auto hidden">
+        <!-- Progress Bar -->
+        <div class="flex items-center justify-between mb-4">
+          <div class="text-white font-medium" style="display: none">
+            Soal <span id="currentQuestion">1</span> dari
+            <span id="totalQuestions">0</span>
+          </div>
+          <div class="w-full bg-white/20 rounded-full h-3 ml-4">
+            <div
+              id="progressBar"
+              class="progress-bar bg-gradient-to-r from-green-400 to-blue-500 h-3 rounded-full"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Quiz Card -->
+        <div id="quizCard" class="bg-white rounded-2xl card-shadow p-8 mb-6">
+          <div id="questionContainer">
+            <h2
+              id="questionText"
+              class="text-2xl font-semibold text-gray-800 mb-6 leading-relaxed"
+            ></h2>
+            <div id="optionsContainer" class="space-y-4"></div>
+          </div>
+
+          <!-- Timer -->
+          <div class="text-center mt-8">
+            <div id="timer" class="text-3xl font-bold text-blue-600 mb-2">
+              ⏱️ 30
+            </div>
+            <div class="text-sm text-gray-500">detik tersisa</div>
+            <div
+              id="timeWarning"
+              class="text-red-500 font-semibold mt-2 hidden"
+            >
+              ⚠️ Waktu hampir habis!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Card -->
+      <div
+        id="resultsCard"
+        class="max-w-4xl mx-auto bg-white rounded-2xl card-shadow p-8 hidden"
+      >
+        <div class="text-center">
+          <div id="resultIcon" class="text-6xl mb-4">🏆</div>
+          <h2 id="resultTitle" class="text-3xl font-bold mb-4">Hasil Kuis</h2>
+          <div
+            id="studentName"
+            class="text-2xl font-semibold text-gray-700 mb-4"
+          ></div>
+          <div id="scoreDisplay" class="text-6xl font-bold mb-6">0/0</div>
+          <div id="resultMessage" class="text-xl text-gray-600 mb-8"></div>
+
+          <!-- Score Breakdown -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-green-50 p-4 rounded-lg">
+              <div class="text-2xl font-bold text-green-600" id="correctCount">
+                0
+              </div>
+              <div class="text-green-700">Benar</div>
+            </div>
+            <div class="bg-red-50 p-4 rounded-lg">
+              <div class="text-2xl font-bold text-red-600" id="wrongCount">
+                0
+              </div>
+              <div class="text-red-700">Salah</div>
+            </div>
+            <div class="bg-blue-50 p-4 rounded-lg">
+              <div class="text-2xl font-bold text-blue-600" id="finalScore">
+                0%
+              </div>
+              <div class="text-blue-700">Skor Akhir</div>
+            </div>
+          </div>
+
+          <button
+            id="restartBtn"
+            class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-lg font-medium text-lg transition-all transform hover:scale-105"
+          >
+            🔄 Mulai Ulang Kuis
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          question:
+            "Undang-undang yang mengatur dasar hukum Keselamatan dan Kesehatan Kerja di Indonesia adalah:",
+          options: [
+            "UU No. 1 Tahun 1970",
+            "UU No. 13 Tahun 2003",
+            "UU No. 2 Tahun 1970",
+            "UU No. 1 Tahun 1971",
+          ],
+          correct: 0,
+          explanation:
+            "UU No. 1 Tahun 1970 adalah dasar hukum K3 di Indonesia.",
+        },
+        {
+          question:
+            "Peraturan Menteri Ketenagakerjaan tentang K3 dan Lingkungan Kerja adalah:",
+          options: [
+            "Permen No. 3 Tahun 2018",
+            "Permen No. 5 Tahun 2018",
+            "Permen No. 4 Tahun 2018",
+            "Permen No. 6 Tahun 2018",
+          ],
+          correct: 1,
+          explanation:
+            "Permenaker No. 5 Tahun 2018 mengatur tentang K3 dan Lingkungan Kerja.",
+        },
+        {
+          question: "Teori Domino Effect dikemukakan oleh:",
+          options: [
+            "H. W. Heinrich",
+            "Frank Bird",
+            "Dan Petersen",
+            "William Haddon",
+          ],
+          correct: 0,
+          explanation:
+            "Teori Domino Effect pertama kali dikemukakan oleh H.W. Heinrich.",
+        },
+        {
+          question:
+            "Menurut teori domino effect, kecelakaan kerja terjadi melalui:",
+          options: [
+            "Faktor tunggal",
+            "Hubungan mata rantai sebab akibat",
+            "Kebetulan semata",
+            "Takdir yang tidak dapat diubah",
+          ],
+          correct: 1,
+          explanation:
+            "Teori Domino Effect menyatakan kecelakaan terjadi melalui rangkaian sebab-akibat.",
+        },
+        {
+          question:
+            "Salah satu sasaran utama keselamatan kerja adalah mencegah:",
+          options: [
+            "Produktivitas tinggi",
+            "Loss time injury",
+            "Keuntungan perusahaan",
+            "Promosi karyawan",
+          ],
+          correct: 1,
+          explanation:
+            "Loss time injury adalah cedera yang menyebabkan pekerja tidak bisa bekerja sementara.",
+        },
+        {
+          question: "Property damage termasuk dalam kategori:",
+          options: [
+            "Keuntungan perusahaan",
+            "Sasaran K3",
+            "Kerugian akibat kecelakaan kerja",
+            "Aset perusahaan",
+          ],
+          correct: 2,
+          explanation:
+            "Property damage adalah kerusakan properti akibat kecelakaan kerja.",
+        },
+        {
+          question: "Kecelakaan kerja dapat dicegah dengan cara:",
+          options: [
+            "Berdoa saja",
+            "Mencari dan menghilangkan penyebabnya",
+            "Menunggu keberuntungan",
+            "Mengabaikan risiko",
+          ],
+          correct: 1,
+          explanation:
+            "Kecelakaan dapat dicegah dengan mengidentifikasi dan menghilangkan penyebabnya.",
+        },
+        {
+          question: "Dua faktor utama penyebab kecelakaan kerja adalah:",
+          options: [
+            "Cuaca dan musim",
+            "Unsafe acts dan unsafe conditions",
+            "Gaji dan bonus",
+            "Waktu dan tempat",
+          ],
+          correct: 1,
+          explanation:
+            "Penyebab utama kecelakaan adalah tindakan tidak aman (unsafe acts) dan kondisi tidak aman (unsafe conditions).",
+        },
+        {
+          question: "Unsafe acts adalah:",
+          options: [
+            "Tindakan pekerja yang ceroboh",
+            "Kondisi alat yang rusak",
+            "Lingkungan yang bising",
+            "Mesin yang tidak terawat",
+          ],
+          correct: 0,
+          explanation:
+            "Unsafe acts adalah tindakan tidak aman yang dilakukan pekerja.",
+        },
+        {
+          question: "Contoh unsafe acts adalah:",
+          options: [
+            "Alat yang sudah rusak",
+            "Kurangnya pengetahuan dan keterampilan",
+            "Pencahayaan kurang",
+            "Mesin tidak terawat",
+          ],
+          correct: 1,
+          explanation:
+            "Kurang pengetahuan termasuk unsafe acts karena berasal dari faktor manusia.",
+        },
+        {
+          question: "Keletihan dan kelesuan termasuk dalam kategori:",
+          options: [
+            "Unsafe conditions",
+            "Unsafe acts",
+            "Property damage",
+            "Minor injury",
+          ],
+          correct: 1,
+          explanation:
+            "Keletihan berasal dari faktor manusia sehingga termasuk unsafe acts.",
+        },
+        {
+          question:
+            "Sikap tidak disiplin dan bercanda berlebihan merupakan contoh:",
+          options: [
+            "Unsafe acts",
+            "Unsafe conditions",
+            "Fatality",
+            "Loss time injury",
+          ],
+          correct: 0,
+          explanation:
+            "Perilaku tidak disiplin termasuk unsafe acts karena berasal dari pekerja.",
+        },
+        {
+          question: "Unsafe conditions adalah:",
+          options: [
+            "Tindakan pekerja ceroboh",
+            "Kondisi peralatan dan tempat kerja yang tidak aman",
+            "Sikap tidak disiplin",
+            "Kurang keterampilan",
+          ],
+          correct: 1,
+          explanation:
+            "Unsafe conditions adalah kondisi tidak aman di tempat kerja.",
+        },
+        {
+          question: "Contoh unsafe conditions adalah:",
+          options: [
+            "Kurang pengetahuan",
+            "Alat yang sudah rusak",
+            "Bercanda berlebihan",
+            "Tidak disiplin",
+          ],
+          correct: 1,
+          explanation:
+            "Alat rusak termasuk unsafe conditions karena kondisi tidak aman.",
+        },
+        {
+          question: "Lingkungan yang bising dan pencahayaan kurang termasuk:",
+          options: [
+            "Unsafe acts",
+            "Unsafe conditions",
+            "Minor injury",
+            "Fatality",
+          ],
+          correct: 1,
+          explanation:
+            "Kondisi lingkungan yang tidak aman termasuk unsafe conditions.",
+        },
+        {
+          question: "Proses pekerjaan yang salah merupakan contoh dari:",
+          options: [
+            "Unsafe acts",
+            "Unsafe conditions",
+            "Loss time injury",
+            "Property damage",
+          ],
+          correct: 0,
+          explanation:
+            "Proses kerja salah berasal dari tindakan manusia sehingga termasuk unsafe acts.",
+        },
+        {
+          question: "Minor injury adalah:",
+          options: [
+            "Kecelakaan fatal",
+            "Cedera ringan atau luka kecil",
+            "Kerusakan properti",
+            "Kehilangan waktu",
+          ],
+          correct: 1,
+          explanation:
+            "Minor injury adalah cedera ringan yang tidak menyebabkan hilang waktu kerja.",
+        },
+        {
+          question: "Fatality dalam konteks K3 berarti:",
+          options: [
+            "Cedera ringan",
+            "Kematian",
+            "Kerusakan alat",
+            "Kehilangan waktu",
+          ],
+          correct: 1,
+          explanation:
+            "Fatality adalah kecelakaan kerja yang mengakibatkan kematian.",
+        },
+        {
+          question: "UU No. 1 Tahun 1970 memuat hal-hal berikut, KECUALI:",
+          options: [
+            "Ruang lingkup",
+            "Hak dan kewajiban tenaga kerja",
+            "Syarat keselamatan kerja",
+            "Gaji minimum regional",
+          ],
+          correct: 3,
+          explanation: "Gaji minimum tidak diatur dalam UU K3.",
+        },
+        {
+          question: "Kewajiban pengurus dalam K3 diatur dalam:",
+          options: [
+            "UU No. 1 Tahun 1970",
+            "Peraturan perusahaan",
+            "Kontrak kerja",
+            "Peraturan daerah",
+          ],
+          correct: 0,
+          explanation: "Kewajiban pengurus diatur dalam UU No. 1 Tahun 1970.",
+        },
+        {
+          question: "Tujuan utama penerapan K3 adalah:",
+          options: [
+            "Meningkatkan keuntungan",
+            "Mencegah kecelakaan dan penyakit akibat kerja",
+            "Mengurangi gaji karyawan",
+            "Mempercepat produksi",
+          ],
+          correct: 1,
+          explanation:
+            "Tujuan utama K3 adalah pencegahan kecelakaan dan penyakit kerja.",
+        },
+        {
+          question:
+            "Kecelakaan kerja yang menyebabkan pekerja tidak dapat bekerja sementara disebut:",
+          options: [
+            "Minor injury",
+            "Loss time injury",
+            "Property damage",
+            "Fatality",
+          ],
+          correct: 1,
+          explanation:
+            "Loss time injury menyebabkan pekerja tidak bisa bekerja sementara.",
+        },
+        {
+          question: "Faktor manusia dalam kecelakaan kerja meliputi:",
+          options: [
+            "Mesin rusak",
+            "Kurangnya pengetahuan",
+            "Lingkungan bising",
+            "Alat tidak layak",
+          ],
+          correct: 1,
+          explanation: "Kurang pengetahuan termasuk faktor manusia.",
+        },
+        {
+          question:
+            "Pencegahan kecelakaan kerja paling efektif dilakukan dengan:",
+          options: [
+            "Menunggu kecelakaan terjadi",
+            "Identifikasi dan eliminasi penyebab",
+            "Memberikan asuransi",
+            "Menambah pekerja",
+          ],
+          correct: 1,
+          explanation:
+            "Pencegahan efektif dengan menghilangkan penyebab kecelakaan.",
+        },
+        {
+          question:
+            "Bahan, mesin, dan perlengkapan kerja yang tidak layak termasuk:",
+          options: [
+            "Unsafe acts",
+            "Unsafe conditions",
+            "Human error",
+            "Management failure",
+          ],
+          correct: 1,
+          explanation: "Peralatan tidak layak termasuk unsafe conditions.",
+        },
+        {
+          question:
+            "Tingkah laku tidak aman seperti tidak menggunakan APD termasuk:",
+          options: [
+            "Unsafe conditions",
+            "Unsafe acts",
+            "Environmental factor",
+            "Technical failure",
+          ],
+          correct: 1,
+          explanation: "Tidak pakai APD termasuk unsafe acts.",
+        },
+        {
+          question: "Keselamatan kerja bertujuan melindungi:",
+          options: [
+            "Hanya pekerja",
+            "Pekerja, peralatan, dan lingkungan",
+            "Hanya peralatan",
+            "Hanya lingkungan",
+          ],
+          correct: 1,
+          explanation: "K3 melindungi pekerja, peralatan, dan lingkungan.",
+        },
+        {
+          question:
+            "Penyebab kecelakaan kerja menurut teori Heinrich terjadi karena:",
+          options: [
+            "Faktor tunggal",
+            "Rangkaian faktor yang saling terkait",
+            "Kebetulan",
+            "Nasib buruk",
+          ],
+          correct: 1,
+          explanation:
+            "Teori Heinrich menyatakan kecelakaan terjadi karena rangkaian faktor.",
+        },
+        {
+          question: "Kondisi fisik pekerja yang lelah dapat menyebabkan:",
+          options: [
+            "Peningkatan produktivitas",
+            "Unsafe acts",
+            "Perbaikan kualitas",
+            "Penghematan biaya",
+          ],
+          correct: 1,
+          explanation:
+            "Keletihan dapat menyebabkan pekerja melakukan tindakan tidak aman.",
+        },
+        {
+          question: "Lingkungan kerja yang tidak nyaman dapat menyebabkan:",
+          options: [
+            "Unsafe acts",
+            "Unsafe conditions",
+            "Keduanya benar",
+            "Tidak berpengaruh",
+          ],
+          correct: 2,
+          explanation:
+            "Lingkungan tidak nyaman dapat menyebabkan unsafe acts dan conditions.",
+        },
+        {
+          question: "Alat Pelindung Diri (APD) berfungsi untuk:",
+          options: [
+            "Meningkatkan produktivitas",
+            "Melindungi pekerja dari bahaya",
+            "Menghemat biaya",
+            "Mempercepat pekerjaan",
+          ],
+          correct: 1,
+          explanation: "APD berfungsi melindungi pekerja dari bahaya.",
+        },
+        {
+          question: "Pelatihan K3 bertujuan untuk:",
+          options: [
+            "Mengurangi gaji",
+            "Meningkatkan pengetahuan dan keterampilan K3",
+            "Memperlambat pekerjaan",
+            "Menambah beban kerja",
+          ],
+          correct: 1,
+          explanation: "Pelatihan K3 meningkatkan kompetensi pekerja.",
+        },
+        {
+          question: "Inspeksi keselamatan kerja dilakukan untuk:",
+          options: [
+            "Mencari kesalahan pekerja",
+            "Mengidentifikasi potensi bahaya",
+            "Mengurangi produktivitas",
+            "Menambah biaya operasional",
+          ],
+          correct: 1,
+          explanation: "Inspeksi bertujuan mengidentifikasi potensi bahaya.",
+        },
+        {
+          question: "Budaya keselamatan kerja yang baik ditandai dengan:",
+          options: [
+            "Banyak kecelakaan",
+            "Komitmen semua pihak terhadap K3",
+            "Mengabaikan prosedur",
+            "Tidak ada pelatihan",
+          ],
+          correct: 1,
+          explanation: "Budaya K3 baik ditandai komitmen semua pihak.",
+        },
+        {
+          question: "Investigasi kecelakaan kerja bertujuan untuk:",
+          options: [
+            "Mencari kambing hitam",
+            "Menemukan akar penyebab",
+            "Memberikan hukuman",
+            "Menutupi kejadian",
+          ],
+          correct: 1,
+          explanation: "Investigasi bertujuan menemukan akar masalah.",
+        },
+        {
+          question: "Sistem manajemen K3 membantu organisasi untuk:",
+          options: [
+            "Mengurangi pekerja",
+            "Mengelola risiko K3 secara sistematis",
+            "Menghemat listrik",
+            "Mempercepat produksi",
+          ],
+          correct: 1,
+          explanation: "SMK3 mengelola risiko secara sistematis.",
+        },
+        {
+          question: "Komunikasi K3 yang efektif meliputi:",
+          options: [
+            "Hanya instruksi tertulis",
+            "Penyampaian informasi dua arah",
+            "Hanya peringatan lisan",
+            "Tidak perlu komunikasi",
+          ],
+          correct: 1,
+          explanation: "Komunikasi efektif harus dua arah.",
+        },
+        {
+          question: "Evaluasi program K3 dilakukan untuk:",
+          options: [
+            "Mengukur efektivitas program",
+            "Mencari kesalahan",
+            "Mengurangi anggaran",
+            "Menambah pekerjaan",
+          ],
+          correct: 0,
+          explanation: "Evaluasi bertujuan mengukur efektivitas program.",
+        },
+        {
+          question: "Peran supervisor dalam K3 adalah:",
+          options: [
+            "Hanya mengawasi produksi",
+            "Memastikan penerapan K3 di lapangan",
+            "Mengabaikan keselamatan",
+            "Fokus pada target saja",
+          ],
+          correct: 1,
+          explanation: "Supervisor bertanggung jawab atas penerapan K3.",
+        },
+        {
+          question: "Dokumentasi K3 penting untuk:",
+          options: [
+            "Memenuhi persyaratan legal dan pembelajaran",
+            "Menambah pekerjaan administrasi",
+            "Membuang waktu",
+            "Tidak ada manfaatnya",
+          ],
+          correct: 0,
+          explanation: "Dokumentasi penting untuk kepatuhan dan pembelajaran.",
+        },
+        {
+          question: "Audit K3 dilakukan untuk:",
+          options: [
+            "Mencari kesalahan pekerja",
+            "Mengevaluasi kesesuaian dengan standar K3",
+            "Mengurangi gaji",
+            "Menambah beban kerja",
+          ],
+          correct: 1,
+          explanation: "Audit mengevaluasi kesesuaian dengan standar.",
+        },
+        {
+          question: "Pelaporan insiden K3 bertujuan untuk:",
+          options: [
+            "Pembelajaran dan pencegahan",
+            "Memberikan hukuman",
+            "Mencari kambing hitam",
+            "Menutupi kejadian",
+          ],
+          correct: 0,
+          explanation: "Pelaporan untuk pembelajaran dan pencegahan.",
+        },
+        {
+          question: "Komite K3 di perusahaan berfungsi untuk:",
+          options: [
+            "Mengawasi pekerja",
+            "Koordinasi dan konsultasi masalah K3",
+            "Mengurangi gaji",
+            "Menambah aturan",
+          ],
+          correct: 1,
+          explanation: "Komite K3 berfungsi untuk koordinasi masalah K3.",
+        },
+        {
+          question: "Penilaian risiko K3 dilakukan untuk:",
+          options: [
+            "Mengidentifikasi dan mengendalikan risiko",
+            "Menambah pekerjaan",
+            "Mencari kesalahan",
+            "Mengurangi produktivitas",
+          ],
+          correct: 0,
+          explanation: "Penilaian risiko untuk identifikasi dan pengendalian.",
+        },
+        {
+          question: "Tindakan korektif dalam K3 adalah:",
+          options: [
+            "Memberikan hukuman",
+            "Perbaikan untuk mencegah terulangnya masalah",
+            "Mengabaikan masalah",
+            "Menambah aturan",
+          ],
+          correct: 1,
+          explanation: "Tindakan korektif untuk perbaikan sistem.",
+        },
+        {
+          question: "Keberhasilan program K3 dapat diukur dari:",
+          options: [
+            "Penurunan angka kecelakaan kerja",
+            "Jumlah pekerja",
+            "Peningkatan gaji",
+            "Penambahan mesin",
+          ],
+          correct: 0,
+          explanation: "Keberhasilan diukur dari penurunan kecelakaan.",
+        },
+        {
+          question: "Prinsip dasar K3 adalah:",
+          options: [
+            "Profit oriented",
+            "Prevention is better than cure",
+            "Quantity over quality",
+            "Speed over safety",
+          ],
+          correct: 1,
+          explanation: "Prinsip dasar K3 adalah pencegahan lebih baik.",
+        },
+        {
+          question: "Tanggung jawab K3 di tempat kerja adalah:",
+          options: [
+            "Hanya tanggung jawab pekerja",
+            "Tanggung jawab bersama semua pihak",
+            "Hanya tanggung jawab manajemen",
+            "Tidak ada yang bertanggung jawab",
+          ],
+          correct: 1,
+          explanation: "K3 adalah tanggung jawab bersama semua pihak.",
+        },
+        {
+          question: "Continuous improvement dalam K3 berarti:",
+          options: [
+            "Perbaikan berkelanjutan",
+            "Perbaikan sekali saja",
+            "Tidak perlu perbaikan",
+            "Perbaikan jika ada kecelakaan",
+          ],
+          correct: 0,
+          explanation: "Continuous improvement adalah perbaikan terus menerus.",
+        },
+        {
+          question: "Indikator keberhasilan budaya K3 yang baik adalah:",
+          options: [
+            "Banyak kecelakaan",
+            "Proaktif dalam pencegahan bahaya",
+            "Reaktif terhadap kecelakaan",
+            "Mengabaikan prosedur K3",
+          ],
+          correct: 1,
+          explanation: "Budaya K3 baik ditunjukkan dengan sikap proaktif.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let selectedAnswer = null;
+      let timeLeft = 30;
+      let timer = null;
+      let userAnswers = [];
+      let userName = "";
+
+      // DOM Elements
+      const questionText = document.getElementById("questionText");
+      const optionsContainer = document.getElementById("optionsContainer");
+      const progressBar = document.getElementById("progressBar");
+      const timerDisplay = document.getElementById("timer");
+      const timeWarning = document.getElementById("timeWarning");
+      const quizCard = document.getElementById("quizCard");
+      const resultsCard = document.getElementById("resultsCard");
+      const nameForm = document.getElementById("nameForm");
+      const quizContainer = document.getElementById("quizContainer");
+      const userNameInput = document.getElementById("userName");
+      const startQuizBtn = document.getElementById("startQuizBtn");
+      const currentQuestionDisplay = document.getElementById("currentQuestion");
+      const totalQuestionsDisplay = document.getElementById("totalQuestions");
+
+      // Initialize quiz
+      function initQuiz() {
+        userAnswers = new Array(questions.length).fill(null);
+        totalQuestionsDisplay.textContent = questions.length;
+      }
+
+      // Start timer for each question
+      function startTimer() {
+        clearInterval(timer);
+        timeLeft = 30;
+        updateTimerDisplay();
+
+        timer = setInterval(() => {
+          timeLeft--;
+          updateTimerDisplay();
+
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            if (selectedAnswer === null) {
+              userAnswers[currentQuestion] = -1; // Mark as unanswered
+            }
+            setTimeout(nextQuestion, 1000);
+          }
+        }, 1000);
+      }
+
+      function updateTimerDisplay() {
+        timerDisplay.textContent = `⏱️ ${timeLeft}`;
+
+        if (timeLeft <= 10) {
+          timerDisplay.classList.add("text-red-500", "pulse-animation");
+          timeWarning.classList.remove("hidden");
+        } else {
+          timerDisplay.classList.remove("text-red-500", "pulse-animation");
+          timeWarning.classList.add("hidden");
+        }
+
+        if (timeLeft <= 5) {
+          timeWarning.textContent = `⚠️ ${timeLeft} detik lagi!`;
+        }
+      }
+
+      // Display current question
+      function displayQuestion() {
+        const question = questions[currentQuestion];
+        questionText.textContent = question.question;
+        currentQuestionDisplay.textContent = currentQuestion + 1;
+
+        optionsContainer.innerHTML = "";
+        question.options.forEach((option, index) => {
+          const optionDiv = document.createElement("div");
+          optionDiv.className = `option-hover bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 rounded-lg p-4 cursor-pointer transition-all ${
+            userAnswers[currentQuestion] === index
+              ? "border-blue-500 bg-blue-50"
+              : ""
+          }`;
+
+          optionDiv.innerHTML = `
+          <div class="flex items-center">
+            <div class="w-6 h-6 rounded-full border-2 ${
+              userAnswers[currentQuestion] === index
+                ? "border-blue-500"
+                : "border-gray-300"
+            } mr-4 flex items-center justify-center">
+              <div class="w-3 h-3 rounded-full bg-blue-600 ${
+                userAnswers[currentQuestion] === index ? "" : "hidden"
+              } option-dot"></div>
+            </div>
+            <span class="text-lg">${String.fromCharCode(
+              65 + index
+            )}. ${option}</span>
+          </div>
+        `;
+
+          optionDiv.addEventListener("click", () =>
+            selectOption(index, optionDiv)
+          );
+          optionsContainer.appendChild(optionDiv);
+        });
+
+        selectedAnswer = userAnswers[currentQuestion];
+        updateProgressBar();
+        startTimer();
+      }
+
+      // Select an option
+      function selectOption(index, optionDiv) {
+        // Clear previous selection
+        document
+          .querySelectorAll(".option-dot")
+          .forEach((dot) => dot.classList.add("hidden"));
+        document.querySelectorAll("#optionsContainer > div").forEach((div) => {
+          div.classList.remove("border-blue-500", "bg-blue-50");
+          div.classList.add("border-gray-200", "bg-gray-50");
+        });
+
+        // Select new option
+        selectedAnswer = index;
+        userAnswers[currentQuestion] = index;
+        optionDiv.classList.remove("border-gray-200", "bg-gray-50");
+        optionDiv.classList.add("border-blue-500", "bg-blue-50");
+        optionDiv.querySelector(".option-dot").classList.remove("hidden");
+      }
+
+      // Update progress bar
+      function updateProgressBar() {
+        const progress = ((currentQuestion + 1) / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+      }
+
+      // Move to next question
+      function nextQuestion() {
+        clearInterval(timer);
+
+        if (currentQuestion < questions.length - 1) {
+          currentQuestion++;
+          displayQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      // Calculate final score
+      function calculateScore() {
+        score = 0;
+        userAnswers.forEach((answer, index) => {
+          if (answer !== null && answer !== undefined && answer !== -1) {
+            if (answer === questions[index].correct) {
+              score++;
+            }
+          }
+        });
+        return score;
+      }
+
+      // Show results
+      function showResults() {
+        const score = calculateScore();
+        const percentage = Math.round((score / questions.length) * 100);
+        const correctCount = score;
+        const wrongCount = questions.length - score;
+
+        quizContainer.classList.add("hidden");
+        resultsCard.classList.remove("hidden");
+
+        // Set result details
+        document.getElementById("studentName").textContent = userName;
+        document.getElementById(
+          "scoreDisplay"
+        ).textContent = `${score}/${questions.length}`;
+        document.getElementById("correctCount").textContent = correctCount;
+        document.getElementById("wrongCount").textContent = wrongCount;
+        document.getElementById("finalScore").textContent = `${percentage}%`;
+
+        // Set result message based on score
+        const resultIcon = document.getElementById("resultIcon");
+        const resultTitle = document.getElementById("resultTitle");
+        const resultMessage = document.getElementById("resultMessage");
+
+        if (percentage >= 80) {
+          resultIcon.textContent = "🏆";
+          resultTitle.textContent = "Luar Biasa!";
+          resultTitle.className = "text-3xl font-bold mb-4 text-green-600";
+          resultMessage.textContent =
+            "Anda memiliki pemahaman yang sangat baik tentang K3!";
+        } else if (percentage >= 60) {
+          resultIcon.textContent = "👍";
+          resultTitle.textContent = "Bagus!";
+          resultTitle.className = "text-3xl font-bold mb-4 text-blue-600";
+          resultMessage.textContent =
+            "Pemahaman Anda tentang K3 cukup baik, terus tingkatkan!";
+        } else {
+          resultIcon.textContent = "📚";
+          resultTitle.textContent = "Perlu Belajar Lagi";
+          resultTitle.className = "text-3xl font-bold mb-4 text-orange-600";
+          resultMessage.textContent =
+            "Pelajari kembali materi K3 untuk meningkatkan pemahaman Anda.";
+        }
+      }
+
+      // Restart quiz
+      function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        selectedAnswer = null;
+        userAnswers = new Array(questions.length).fill(null);
+        userName = "";
+
+        resultsCard.classList.add("hidden");
+        nameForm.classList.remove("hidden");
+        quizContainer.classList.add("hidden");
+        userNameInput.value = "";
+        startQuizBtn.disabled = true;
+      }
+
+      // Start quiz
+      function startQuiz() {
+        userName = userNameInput.value.trim();
+        if (userName) {
+          nameForm.classList.add("hidden");
+          quizContainer.classList.remove("hidden");
+          initQuiz();
+          displayQuestion();
+        }
+      }
+
+      // Event listeners
+      document
+        .getElementById("restartBtn")
+        .addEventListener("click", restartQuiz);
+      startQuizBtn.addEventListener("click", startQuiz);
+
+      userNameInput.addEventListener("input", function () {
+        startQuizBtn.disabled = this.value.trim() === "";
+      });
+
+      userNameInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter" && this.value.trim() !== "") {
+          startQuiz();
+        }
+      });
+
+      // Initialize
+      initQuiz();
+    </script>
+  </body>
+</html>
