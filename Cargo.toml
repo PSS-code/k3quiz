@@ -1,0 +1,23 @@
+[package]
+name = "nilai_rapor"
+version = "0.1.0"
+edition = "2021"
+description = "Aplikasi pengelolaan nilai rapor (kelas, siswa, kehadiran, sikap, formatif, sumatif, dashboard)"
+
+[dependencies]
+eframe = "0.31"
+egui_extras = "0.31"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+calamine = "0.26"
+rust_xlsxwriter = "0.79"
+
+[target.'cfg(windows)'.dependencies]
+rfd = "0.15"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
